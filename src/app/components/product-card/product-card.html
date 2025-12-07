@@ -1,0 +1,19 @@
+<p>product-card works!</p>
+<div class="product-card">
+  <img [src]="product().image" [alt]="product().title">
+  <h3>{{ product().title }}</h3>
+  <p class="price">{{ product().price | currency }}</p>
+
+  <!-- Computed signal للتصنيف -->
+  <span class="category">{{ formattedCategory() }}</span>
+
+  <!-- Rating مع stars -->
+  <div class="rating">
+    {{ ratingStars() }}
+    <span>({{ product().rating.count }})</span>
+  </div>
+
+  <button (click)="toggleFavorite()">
+    {{ isFavorite() ? '❤️' : '🤍' }}
+  </button>
+</div>

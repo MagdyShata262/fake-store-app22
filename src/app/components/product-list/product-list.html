@@ -1,1 +1,38 @@
 <p>product-list works!</p>
+<div class="container">
+  <!-- فلاتر -->
+  <div class="filters mb-4">
+    <select [(ngModel)]="selectedCategory" (change)="filterProducts()">
+      <option value="">All Categories</option>
+      <option *ngFor="let cat of categories()" [value]="cat">
+        {{ cat }}
+      </option>
+    </select>
+
+    <input type="text" placeholder="Search products..." [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)" />
+  </div>
+
+  <!-- حالة التحميل -->
+  @if (apiService.isLoading()) {
+  <div class="loading">Loading...</div>
+  }
+
+  <!-- حالة الخطأ -->
+  @else if (apiService.error()) {
+  <div class="error">{{ apiService.error() }}</div>
+  }
+
+  <!-- المنتجات -->
+  @else {
+  <div class="product-grid">
+    @for (product of filteredProducts(); track product.id) {
+    <app-product-card [product]="product" />
+    }
+  </div>
+
+  <div class="stats mt-4">
+    Showing {{ filteredProducts().length }} of {{ products().length }} products
+  </div>
+  }
+</div>
