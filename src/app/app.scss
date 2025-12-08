@@ -1,0 +1,32 @@
+/* src/app/app.component.scss */
+
+// تأكد من أن الجذر يملأ الشاشة
+body,
+html,
+app-root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+// التخطيط الرئيسي
+main {
+  min-height: 100vh;
+  padding: 16px;
+
+  // يتكيف مع وضع الجوال
+  @media (max-width: 768px) {
+    padding: 12px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 8px;
+  }
+}
+
+// تحسين عرض قائمة المنتجات
+app-product-list {
+  display: block;
+  width: 100%;
+}

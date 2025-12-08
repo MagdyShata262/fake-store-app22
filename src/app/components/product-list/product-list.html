@@ -1,38 +1,190 @@
-<p>product-list works!</p>
-<div class="container">
-  <!-- فلاتر -->
-  <div class="filters mb-4">
-    <select [(ngModel)]="selectedCategory" (change)="filterProducts()">
-      <option value="">All Categories</option>
-      <option *ngFor="let cat of categories()" [value]="cat">
-        {{ cat }}
-      </option>
-    </select>
+<!-- src/app/components/product-list/product-list.component.html -->
+<div class="product-list">
+  <!-- Header Section -->
+  <div class="header-section mb-4">
+    <h1 class="mb-3">🛍️ Fake Store Products</h1>
 
-    <input type="text" placeholder="Search products..." [ngModel]="searchQuery()"
-      (ngModelChange)="searchQuery.set($event)" />
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <mat-card class="stats-card">
+          <mat-card-content>
+            <div class="d-flex align-items-center">
+              <div class="icon-wrapper bg-primary">
+                <mat-icon>inventory_2</mat-icon>
+              </div>
+              <div class="ms-3">
+                <h3 class="mb-0">{{ totalProducts() }}</h3>
+                <p class="text-muted mb-0">Total Products</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div class="col-md-3">
+        <mat-card class="stats-card">
+          <mat-card-content>
+            <div class="d-flex align-items-center">
+              <div class="icon-wrapper bg-success">
+                <mat-icon>filter_alt</mat-icon>
+              </div>
+              <div class="ms-3">
+                <h3 class="mb-0">{{ filteredCount() }}</h3>
+                <p class="text-muted mb-0">Filtered</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div class="col-md-3">
+        <mat-card class="stats-card">
+          <mat-card-content>
+            <div class="d-flex align-items-center">
+              <div class="icon-wrapper bg-warning">
+                <mat-icon>category</mat-icon>
+              </div>
+              <div class="ms-3">
+                <h3 class="mb-0">{{ categoriesCount() }}</h3>
+                <p class="text-muted mb-0">Categories</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div class="col-md-3">
+        <mat-card class="stats-card">
+          <mat-card-content>
+            <div class="d-flex align-items-center">
+              <div class="icon-wrapper bg-info">
+                <mat-icon>attach_money</mat-icon>
+              </div>
+              <div class="ms-3">
+                <h3 class="mb-0">{{ averagePrice() | currency }}</h3>
+                <p class="text-muted mb-0">Avg Price</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
   </div>
 
-  <!-- حالة التحميل -->
-  @if (apiService.isLoading()) {
-  <div class="loading">Loading...</div>
+  <!-- Filter Section -->
+  <mat-card class="filter-card mb-4">
+    <mat-card-content>
+      <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Search Products</mat-label>
+            <input matInput type="text" placeholder="Search by title, description..." [value]="searchQuery()"
+              (input)="onSearchChange($event)" />
+            <mat-icon matPrefix>search</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100">
+            <mat-label>Filter by Category</mat-label>
+            <mat-select [value]="selectedCategory()" (selectionChange)="selectedCategory.set($event.value)">
+              <mat-option value="">All Categories</mat-option>
+              <mat-option *ngFor="let category of getCategories()" [value]="category">
+                {{ category }}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>category</mat-icon>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3 d-flex gap-2">
+          <button mat-raised-button color="primary" class="w-100" (click)="refreshData()">
+            <mat-icon>refresh</mat-icon> Refresh
+          </button>
+          <button mat-button color="warn" (click)="clearFilters()">
+            <mat-icon>clear_all</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Sort Controls -->
+      <div class="sort-controls mt-3">
+        <span class="me-2">Sort by:</span>
+        <button mat-button [class.active]="sortBy() === 'title'" (click)="onSortChange('title')">
+          <mat-icon>{{ getSortIcon('title') }}</mat-icon>
+          Name
+        </button>
+        <button mat-button [class.active]="sortBy() === 'price'" (click)="onSortChange('price')">
+          <mat-icon>{{ getSortIcon('price') }}</mat-icon>
+          Price
+        </button>
+        <button mat-button [class.active]="sortBy() === 'rating'" (click)="onSortChange('rating')">
+          <mat-icon>{{ getSortIcon('rating') }}</mat-icon>
+          Rating
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+  <div class="text-center py-5">
+    <mat-spinner diameter="50" class="mx-auto mb-3"></mat-spinner>
+    <p class="text-muted">Loading products...</p>
+  </div>
   }
 
-  <!-- حالة الخطأ -->
-  @else if (apiService.error()) {
-  <div class="error">{{ apiService.error() }}</div>
+  <!-- Error State -->
+  @if (hasError()) {
+  <mat-card class="error-card mb-4">
+    <mat-card-content>
+      <div class="d-flex align-items-center">
+        <mat-icon color="warn" class="me-3">error_outline</mat-icon>
+        <div>
+          <h5 class="mb-1">Error Loading Products</h5>
+          <p class="mb-0 text-muted">{{ hasError() }}</p>
+        </div>
+        <button mat-button color="primary" class="ms-auto" (click)="refreshData()">
+          <mat-icon>refresh</mat-icon> Retry
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
   }
 
-  <!-- المنتجات -->
-  @else {
-  <div class="product-grid">
-    @for (product of filteredProducts(); track product.id) {
-    <app-product-card [product]="product" />
+  <!-- Products Grid -->
+  @if (!isLoading() && !hasError()) {
+  <div class="row g-4">
+    @for (product of paginatedProducts(); track product.id) {
+    <div class="col-xl-3 col-lg-4 col-md-6">
+      <app-product-card [product]="product" (delete)="onDeleteProduct($event)" (addToCart)="onAddToCart($event)"
+        (quickView)="onQuickView($event)">
+      </app-product-card>
+    </div>
+    }
+
+    @if (filteredProducts().length === 0) {
+    <div class="col-12">
+      <mat-card class="empty-state">
+        <mat-card-content class="text-center py-5">
+          <mat-icon class="empty-icon">search_off</mat-icon>
+          <h4 class="mt-3 mb-2">No products found</h4>
+          <p class="text-muted">Try changing your search or filter criteria</p>
+          <button mat-button color="primary" (click)="clearFilters()">
+            Clear All Filters
+          </button>
+        </mat-card-content>
+      </mat-card>
+    </div>
     }
   </div>
 
-  <div class="stats mt-4">
-    Showing {{ filteredProducts().length }} of {{ products().length }} products
-  </div>
+  <!-- Pagination -->
+  @if (filteredProducts().length > 0) {
+  <mat-paginator [length]="filteredProducts().length" [pageSize]="pageSize()" [pageSizeOptions]="[12, 24, 48]"
+    [pageIndex]="currentPage()" (page)="onPageChange($event)" class="mt-4">
+  </mat-paginator>
+  }
   }
 </div>

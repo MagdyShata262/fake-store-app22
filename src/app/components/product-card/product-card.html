@@ -1,19 +1,84 @@
-<p>product-card works!</p>
-<div class="product-card">
-  <img [src]="product().image" [alt]="product().title">
-  <h3>{{ product().title }}</h3>
-  <p class="price">{{ product().price | currency }}</p>
+<!-- src/app/components/product-card/product-card.component.html -->
+@if (product) {
+<mat-card class="product-card" [class.out-of-stock]="isOutOfStock()">
+  <!-- Sale Badge -->
+  @if (hasDiscount()) {
+  <div class="sale-badge">
+    <span class="badge-text">SALE</span>
+  </div>
+  }
 
-  <!-- Computed signal للتصنيف -->
-  <span class="category">{{ formattedCategory() }}</span>
+  <!-- Out of Stock Overlay -->
+  @if (isOutOfStock()) {
+  <div class="out-of-stock-overlay">
+    <span>OUT OF STOCK</span>
+  </div>
+  }
 
-  <!-- Rating مع stars -->
-  <div class="rating">
-    {{ ratingStars() }}
-    <span>({{ product().rating.count }})</span>
+  <!-- Product Image -->
+  <div class="image-container">
+    <img mat-card-image [src]="product.image" [alt]="product.title" />
+    <div class="image-overlay">
+      <button mat-icon-button class="quick-view-btn" (click)="onQuickView()">
+        <mat-icon>visibility</mat-icon>
+      </button>
+    </div>
   </div>
 
-  <button (click)="toggleFavorite()">
-    {{ isFavorite() ? '❤️' : '🤍' }}
-  </button>
-</div>
+  <mat-card-content>
+    <!-- Category Badge -->
+    <div class="category-badge">
+      <mat-chip color="primary" selected>
+        {{ product.category }}
+      </mat-chip>
+    </div>
+
+    <!-- Product Title -->
+    <h3 mat-card-title>{{ product.title }}</h3>
+
+    <!-- Product Description -->
+    <p mat-card-subtitle class="description">
+      {{ product.description | truncate:100 }}
+    </p>
+
+    <!-- Rating -->
+    <div class="rating-section">
+      <div class="stars">
+        @for (star of starsArray(); track $index) {
+        <mat-icon [class.filled]="star === 'filled'">
+          {{ star === 'filled' ? 'star' : 'star_border' }}
+        </mat-icon>
+        }
+      </div>
+      <span class="rating-text">
+        {{ product.rating.rate }} ({{ product.rating.count }} reviews)
+      </span>
+    </div>
+
+    <!-- Price -->
+    <div class="price-section">
+      <span class="current-price">{{ product.price | currency }}</span>
+      @if (hasDiscount()) {
+      <span class="original-price">{{ originalPrice() | currency }}</span>
+      <span class="discount">-20%</span>
+      }
+    </div>
+  </mat-card-content>
+
+  <mat-card-actions>
+    <button mat-button color="warn" (click)="onDelete()" class="delete-btn">
+      <mat-icon>delete</mat-icon>
+      Delete
+    </button>
+
+    <button mat-button color="primary" (click)="onAddToCart()" class="cart-btn">
+      <mat-icon>shopping_cart</mat-icon>
+      Add to Cart
+    </button>
+
+    <button mat-icon-button color="accent" class="favorite-btn" (click)="toggleFavorite()">
+      <mat-icon>{{ isFavorite() ? 'favorite' : 'favorite_border' }}</mat-icon>
+    </button>
+  </mat-card-actions>
+</mat-card>
+}
